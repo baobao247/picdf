@@ -1,132 +1,584 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PicDF | The Ultimate Image to PDF Tool</title>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link rel="stylesheet" href="css/style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    (function () {
+      try {
+        var meta = document.querySelector('meta[name="color-scheme"]');
+        var stored = localStorage.getItem('bari_theme') || localStorage.getItem('picdf_theme') || localStorage.getItem('color-scheme');
+        if (stored === 'dark' || stored === 'light') {
+          if (meta) meta.content = stored;
+          document.documentElement.dataset.theme = stored;
+        } else {
+          if (meta) meta.content = 'light dark';
+          var isDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
+        }
+      } catch (e) {
+        var fallbackDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.dataset.theme = fallbackDark ? 'dark' : 'light';
+      }
+    })();
+  </script>
+
+  <title>PicDF Studio — Chuyển Ảnh sang PDF &amp; Ghép PDF Chuyên Nghiệp</title>
+  <meta name="description" content="PicDF Studio: Chuyển đổi hình ảnh (JPG, PNG, WEBP) sang PDF, ghép tệp PDF có sẵn, bộ lọc scan tài liệu B&amp;W, dấu mờ tiếng Việt và bố cục 1-up/2-up/4-up hoàn toàn trên trình duyệt.">
+  <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#090d16" media="(prefers-color-scheme: dark)">
+  <meta property="og:title" content="PicDF Studio — Image &amp; PDF Workbench">
+  <meta property="og:description" content="Chuyển ảnh sang PDF, ghép PDF, scan tài liệu sắc nét, dấu mờ tiếng Việt 100% client-side và bảo mật tuyệt đối.">
+  <meta property="og:type" content="website">
+
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23090d16'/%3E%3Cpath d='M18 12h18l10 10v28a4 4 0 0 1-4 4H18a4 4 0 0 1-4-4V16a4 4 0 0 1 4-4z' fill='none' stroke='%2338bdf8' stroke-width='3.5' stroke-linejoin='round'/%3E%3Cpath d='M36 12v10h10' fill='none' stroke='%2338bdf8' stroke-width='3.5' stroke-linejoin='round'/%3E%3Ccircle cx='25' cy='31' r='3.5' fill='%23818cf8'/%3E%3Cpath d='M18 45l8-8 6 5 5-4 8 7' fill='none' stroke='%23f8fafc' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap">
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <a class="skip-link" href="#mainContent">Bỏ qua đến vùng làm việc chính</a>
 
-    <!-- Back to Hub Navigation -->
-    <a href="../in4/index.html" class="hub-pill" title="Về trang cá nhân (in4)"><i class="fas fa-arrow-left"></i> <span>in4</span></a>
+  <!-- Studio Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="header-left">
+        <a id="hubBackLink" href="../in4/index.html" class="hub-pill" title="Về trang cá nhân (in4)">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m12 19-7-7 7-7"/>
+            <path d="M19 12H5"/>
+          </svg>
+          <span>in4</span>
+        </a>
 
-    <div class="app-container">
-        <div class="header">
-            <h1 class="logo">PicDF<span>.</span></h1>
-            <p class="subtitle">Chuyển đổi hình ảnh sang tệp PDF chuyên nghiệp hoàn toàn trên trình duyệt</p>
+        <div class="brand-lockup">
+          <span class="brand-mark" aria-hidden="true">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/>
+              <path d="M14 2v4a2 2 0 0 0 2 2h4"/>
+              <circle cx="10" cy="12" r="1.5"/>
+              <path d="m20 17-3.5-3.5a1.5 1.5 0 0 0-2.1 0L9 19"/>
+            </svg>
+          </span>
+          <div class="brand-text">
+            <h1 class="logo">PicDF<span class="logo-dot">.</span></h1>
+            <p class="brand-tagline">Image &amp; PDF Studio · 100% Client-Side</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <div id="headerStatsBadge" class="header-stats-pill" hidden>
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span id="headerStatsText">0 trang</span>
         </div>
 
-        <!-- Customization Settings Bar -->
-        <div class="config-card">
-            <div class="config-item">
-                <span class="config-label"><i class="fas fa-file"></i> Khổ giấy</span>
-                <select class="config-select" id="pageSizeSelect">
-                    <option value="a4" selected>A4 (210 × 297 mm)</option>
-                    <option value="letter">US Letter (216 × 279 mm)</option>
-                    <option value="fit">Vừa khít ảnh (Tràn viền)</option>
+        <button type="button" id="themeToggleBtn" class="icon-btn theme-toggle-btn" aria-label="Chuyển đổi giao diện sáng / tối" title="Chuyển giao diện sáng / tối">
+          <svg class="icon icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2"/><path d="M12 20v2"/>
+            <path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/>
+            <path d="M2 12h2"/><path d="M20 12h2"/>
+            <path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+          </svg>
+          <svg class="icon icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main 2-Panel Studio Workspace -->
+  <main id="mainContent" class="studio-workspace">
+    <!-- Left / Primary Stage: Upload, Reorder & Cards -->
+    <section class="stage-column" aria-label="Danh sách ảnh và tệp PDF">
+      <!-- Accessible Dropzone -->
+      <div
+        id="dropzone"
+        class="dropzone"
+        role="button"
+        tabindex="0"
+        aria-label="Kéo thả ảnh hoặc tệp PDF vào đây, nhấn Enter để duyệt tệp hoặc dán Ctrl+V"
+      >
+        <div class="dropzone-visual" aria-hidden="true">
+          <svg class="icon icon-xl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" x2="12" y1="3" y2="15"/>
+          </svg>
+        </div>
+        <div class="dropzone-copy">
+          <h2>Kéo thả ảnh hoặc PDF vào đây, hoặc <span class="dropzone-accent">Duyệt tệp</span></h2>
+          <p class="dropzone-meta">
+            Hỗ trợ <strong>JPG, PNG, WEBP, BMP, GIF</strong> &amp; ghép <strong>PDF có sẵn</strong> · Dán ảnh nhanh <kbd>Ctrl</kbd>+<kbd>V</kbd>
+          </p>
+        </div>
+        <input
+          type="file"
+          id="fileInput"
+          class="sr-only-input"
+          multiple
+          accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,application/pdf,.pdf"
+          aria-label="Chọn tệp hình ảnh hoặc PDF"
+        >
+      </div>
+
+      <!-- Export Result Banner -->
+      <div id="exportResultBanner" class="export-result-banner" hidden role="status" aria-live="polite">
+        <div class="export-result-left">
+          <span class="export-check-icon" aria-hidden="true">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+              <polyline points="22 4 12 14.01 9 11.01"/>
+            </svg>
+          </span>
+          <div class="export-result-text">
+            <strong id="exportResultTitle">Đã xuất PDF thành công</strong>
+            <span id="exportResultInfo" class="mono-meta"></span>
+          </div>
+        </div>
+        <button type="button" id="redownloadBtn" class="btn btn-subtle btn-sm">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" x2="12" y1="15" y2="3"/>
+          </svg>
+          <span>Tải lại</span>
+        </button>
+      </div>
+
+      <!-- Workspace Toolbar -->
+      <div id="workspaceToolbar" class="workspace-toolbar" hidden>
+        <div class="toolbar-stats">
+          <span id="fileStats" class="stats-primary">0 mục</span>
+          <span id="pageEstimateBadge" class="stats-pill">0 trang PDF</span>
+        </div>
+
+        <div class="toolbar-controls">
+          <button type="button" id="addMoreBtn" class="btn btn-subtle btn-sm" title="Thêm ảnh hoặc PDF">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14"/><path d="M12 5v14"/>
+            </svg>
+            <span>Thêm tệp</span>
+          </button>
+
+          <button type="button" id="sortAscBtn" class="btn btn-subtle btn-sm" title="Sắp xếp theo tên A → Z">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m3 16 4 4 4-4"/><path d="M7 20V4"/>
+              <path d="M20 8h-5"/><path d="M15 10V6.5a2.5 2.5 0 0 1 5 0V10"/>
+              <path d="M15 14h5l-5 6h5"/>
+            </svg>
+            <span class="hide-xs">A–Z</span>
+          </button>
+
+          <button type="button" id="reverseOrderBtn" class="btn btn-subtle btn-sm" title="Đảo ngược thứ tự">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m16 3 4 4-4 4"/><path d="M20 7H4"/>
+              <path d="m8 21-4-4 4-4"/><path d="M4 17h16"/>
+            </svg>
+            <span class="hide-xs">Đảo ngược</span>
+          </button>
+
+          <button type="button" id="clearAllBtn" class="btn btn-danger-ghost btn-sm" disabled title="Xóa toàn bộ danh sách">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
+              <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+            </svg>
+            <span>Xóa tất cả</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Empty Hint Strip -->
+      <div id="emptyStateHint" class="empty-hint-grid">
+        <div class="feature-chip">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+          <div>
+            <strong>100% Riêng tư &amp; Offline</strong>
+            <span>Mọi ảnh &amp; PDF được xử lý trực tiếp trong trình duyệt, không tải lên máy chủ.</span>
+          </div>
+        </div>
+        <div class="feature-chip">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/>
+            <rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>
+          </svg>
+          <div>
+            <strong>Ghép PDF &amp; Bố cục 2-up / 4-up</strong>
+            <span>Thả ảnh cùng tệp PDF có sẵn, kéo thả sắp xếp tự do và xem trước chuẩn WYSIWYG.</span>
+          </div>
+        </div>
+        <div class="feature-chip">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/>
+          </svg>
+          <div>
+            <strong>Scan tài liệu &amp; Dấu mờ tiếng Việt</strong>
+            <span>Lọc giấy trắng chữ đen sắc nét, đóng dấu mờ đầy đủ dấu tiếng Việt không lỗi font.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Reorderable Card Grid -->
+      <div id="previewGrid" class="preview-grid" role="list" aria-label="Danh sách tệp chờ xuất PDF"></div>
+    </section>
+
+    <!-- Right Sticky Settings Sidebar -->
+    <aside class="settings-column" aria-label="Cấu hình xuất tệp PDF">
+      <div class="settings-card">
+        <!-- Section 1: Page Layout -->
+        <section class="config-section">
+          <h2 class="section-heading">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/>
+            </svg>
+            <span>Bố cục trang</span>
+          </h2>
+
+          <div class="config-grid-2">
+            <div class="field">
+              <label for="pageSizeSelect" class="field-label">Khổ giấy</label>
+              <select id="pageSizeSelect" class="field-control">
+                <option value="a4" selected>A4 (210 × 297 mm)</option>
+                <option value="letter">US Letter (216 × 279 mm)</option>
+                <option value="fit">Vừa khít ảnh (Fit)</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="layoutPerPageSelect" class="field-label">Số ảnh / trang</label>
+              <select id="layoutPerPageSelect" class="field-control">
+                <option value="1" selected>1 ảnh / trang</option>
+                <option value="2">2 ảnh / trang (2-up)</option>
+                <option value="4">4 ảnh / trang (2×2)</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="pageOrientationSelect" class="field-label">Hướng trang</label>
+              <select id="pageOrientationSelect" class="field-control">
+                <option value="auto" selected>Tự động theo ảnh</option>
+                <option value="portrait">Dọc (Portrait)</option>
+                <option value="landscape">Ngang (Landscape)</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="pageMarginSelect" class="field-label">Căn lề</label>
+              <select id="pageMarginSelect" class="field-control">
+                <option value="0">Không lề (0 mm)</option>
+                <option value="5">Lề nhỏ (5 mm)</option>
+                <option value="10" selected>Lề chuẩn (10 mm)</option>
+                <option value="15">Lề rộng (15 mm)</option>
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 2: Scan & Quality -->
+        <section class="config-section">
+          <h2 class="section-heading">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+            </svg>
+            <span>Xử lý hình ảnh</span>
+          </h2>
+
+          <div class="config-grid-2">
+            <div class="field">
+              <label for="docFilterSelect" class="field-label">Bộ lọc tài liệu</label>
+              <select id="docFilterSelect" class="field-control">
+                <option value="original" selected>Bản gốc (Original)</option>
+                <option value="enhance">Tăng sáng tài liệu (Magic)</option>
+                <option value="grayscale">Xám sắc nét (Grayscale)</option>
+                <option value="scan">Scan tài liệu B&amp;W</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="imgQualitySelect" class="field-label">Chất lượng ảnh</label>
+              <select id="imgQualitySelect" class="field-control">
+                <option value="1.0">Sắc nét (Max 3200px)</option>
+                <option value="0.82" selected>Cân bằng (Max 2400px)</option>
+                <option value="0.65">Nén nhẹ (Max 1600px)</option>
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 3: Watermark & Page Numbers -->
+        <section class="config-section">
+          <h2 class="section-heading">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/>
+              <path d="m9 12 2 2 4-4"/>
+            </svg>
+            <span>Dấu mờ &amp; Đánh số trang</span>
+          </h2>
+
+          <div class="field">
+            <label for="watermarkInput" class="field-label">Dấu mờ tiếng Việt (Watermark)</label>
+            <input
+              type="text"
+              id="watermarkInput"
+              class="field-control"
+              maxlength="80"
+              placeholder="VD: BẢN SAO · NỘI BỘ · DƯƠNG GIA BẢO"
+              autocomplete="off"
+            >
+          </div>
+
+          <div id="watermarkOptionsPanel" class="sub-panel">
+            <div class="config-grid-2">
+              <div class="field">
+                <label for="watermarkColorSelect" class="field-label">Màu chữ</label>
+                <select id="watermarkColorSelect" class="field-control">
+                  <option value="#64748b" selected>Xám trung tính</option>
+                  <option value="#dc2626">Đỏ dấu mộc</option>
+                  <option value="#2563eb">Xanh dương</option>
+                  <option value="#0f172a">Đen đậm</option>
                 </select>
-            </div>
-            <div class="config-item">
-                <span class="config-label"><i class="fas fa-arrows-spin"></i> Hướng trang</span>
-                <select class="config-select" id="pageOrientationSelect">
-                    <option value="auto" selected>Tự động (Theo từng ảnh)</option>
-                    <option value="portrait">Dọc (Portrait)</option>
-                    <option value="landscape">Ngang (Landscape)</option>
+              </div>
+
+              <div class="field">
+                <label for="watermarkAngleSelect" class="field-label">Góc nghiêng</label>
+                <select id="watermarkAngleSelect" class="field-control">
+                  <option value="-45">-45° Chéo lên</option>
+                  <option value="-35" selected>-35° Tự nhiên</option>
+                  <option value="0">0° Ngang</option>
+                  <option value="35">35° Chéo xuống</option>
+                  <option value="45">45° Chéo đậm</option>
                 </select>
-            </div>
-            <div class="config-item">
-                <span class="config-label"><i class="fas fa-border-all"></i> Căn lề</span>
-                <select class="config-select" id="pageMarginSelect">
-                    <option value="0" selected>Không lề (0 mm - Full bleed)</option>
-                    <option value="5">Lề nhỏ (5 mm)</option>
-                    <option value="10">Lề chuẩn (10 mm)</option>
+              </div>
+
+              <div class="field">
+                <label for="watermarkSizeSelect" class="field-label">Cỡ chữ</label>
+                <select id="watermarkSizeSelect" class="field-control">
+                  <option value="sm">Nhỏ</option>
+                  <option value="md" selected>Vừa</option>
+                  <option value="lg">Lớn</option>
                 </select>
-            </div>
-            <div class="config-item">
-                <span class="config-label"><i class="fas fa-sliders"></i> Chất lượng ảnh</span>
-                <select class="config-select" id="imgQualitySelect">
-                    <option value="1.0" selected>Gốc (Sắc nét 100%)</option>
-                    <option value="0.82">Cân bằng (82%)</option>
-                    <option value="0.65">Nén nhẹ (File nhẹ hơn)</option>
-                </select>
-            </div>
-            <div class="config-item">
-                <span class="config-label"><i class="fas fa-signature"></i> Tên file PDF</span>
-                <input type="text" class="config-input" id="fileNameInput" placeholder="picdf_document">
-            </div>
-            <div class="config-item">
-                <span class="config-label"><i class="fas fa-wand-magic-sparkles"></i> Bộ lọc ảnh</span>
-                <select class="config-select" id="docFilterSelect">
-                    <option value="original" selected>Màu gốc (Original)</option>
-                    <option value="grayscale">Đen trắng (Grayscale / B&W)</option>
-                    <option value="scan">Scan tài liệu (High Contrast)</option>
-                </select>
-            </div>
-            <div class="config-item">
-                <span class="config-label"><i class="fas fa-stamp"></i> Dấu mờ (Watermark)</span>
-                <input type="text" class="config-input" id="watermarkInput" placeholder="VD: BẢN SAO...">
-            </div>
-            <div class="config-item" style="display:flex; align-items:center; gap:8px; justify-content:center;">
-                <label style="display:flex; align-items:center; gap:6px; cursor:pointer; font-size:0.85rem; font-weight:600; margin:0;">
-                    <input type="checkbox" id="addPageNumbersCheck" checked style="width:16px; height:16px; accent-color:var(--primary); cursor:pointer;">
-                    <span>Đánh số trang</span>
+              </div>
+
+              <div class="field">
+                <label for="watermarkOpacityRange" class="field-label">
+                  Độ mờ <span id="watermarkOpacityVal" class="mono-val">20%</span>
                 </label>
+                <input type="range" id="watermarkOpacityRange" class="field-range" min="8" max="55" step="2" value="20">
+              </div>
             </div>
-        </div>
 
-        <div class="dropzone" id="dropzone">
-            <span class="dropzone-icon">🌩️</span>
-            <h3>Kéo thả ảnh vào đây hoặc <span>Duyệt File</span></h3>
-            <p>Hỗ trợ PNG, JPG, WEBP, JPEG · Dán nhanh <span class="kbd">Ctrl</span> + <span class="kbd">V</span> từ bộ nhớ tạm</p>
-            <input type="file" id="fileInput" multiple accept="image/png, image/jpeg, image/webp, image/jpg">
-        </div>
+            <label class="checkbox-row" for="watermarkTiledCheck">
+              <input type="checkbox" id="watermarkTiledCheck">
+              <span>Lặp dấu mờ dạng lưới toàn trang (Tiled)</span>
+            </label>
+          </div>
 
-        <div class="preview-header-bar" id="previewHeaderBar" style="display:none;">
-            <span class="preview-count" id="fileStats">0 trang ảnh</span>
-            <span style="font-size:0.8rem; color:var(--text-muted);"><i class="fas fa-lightbulb"></i> Rê chuột để xoay hoặc đổi thứ tự</span>
-        </div>
+          <div class="pagenum-row">
+            <label class="checkbox-row" for="addPageNumbersCheck">
+              <input type="checkbox" id="addPageNumbersCheck" checked>
+              <span>Đánh số trang (Trang X / Y)</span>
+            </label>
 
-        <div class="preview-grid" id="previewGrid"></div>
+            <div class="field field-inline">
+              <label for="pageNumberPosSelect" class="sr-only">Vị trí đánh số trang</label>
+              <select id="pageNumberPosSelect" class="field-control field-control-sm">
+                <option value="bottom-center" selected>Dưới giữa</option>
+                <option value="bottom-right">Dưới phải</option>
+                <option value="top-right">Trên phải</option>
+              </select>
+            </div>
+          </div>
+        </section>
 
-        <div class="actions">
-            <button class="btn btn-clear" id="clearBtn" style="display: none;">
-                <i class="fas fa-trash"></i> Xóa tất cả
+        <!-- Section 4: Export & Progress -->
+        <section class="config-section config-section-export">
+          <div class="field">
+            <label for="fileNameInput" class="field-label">Tên tệp PDF đầu ra</label>
+            <div class="filename-input-wrap">
+              <input
+                type="text"
+                id="fileNameInput"
+                class="field-control"
+                maxlength="120"
+                placeholder="PicDF_20261130"
+                autocomplete="off"
+              >
+              <span class="filename-ext" aria-hidden="true">.pdf</span>
+            </div>
+          </div>
+
+          <!-- Live Compilation Progress Bar -->
+          <div id="progressContainer" class="progress-container" hidden role="status" aria-live="polite">
+            <div class="progress-meta">
+              <span id="progressText">Đang chuẩn bị...</span>
+              <span id="progressPercent" class="mono-val">0%</span>
+            </div>
+            <div class="progress-track">
+              <div id="progressBarFill" class="progress-fill" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="export-actions">
+            <button type="button" id="previewBtn" class="btn btn-secondary" disabled>
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+              <span>Xem trước</span>
             </button>
-            <button class="btn btn-preview" id="previewBtn" style="display: none;">
-                <i class="fas fa-eye"></i> Xem trước trang
+
+            <button type="button" id="generateBtn" class="btn btn-primary" disabled>
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/>
+                <polyline points="14 2 14 8 20 8"/>
+                <path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/>
+              </svg>
+              <span>Xuất File PDF</span>
             </button>
-            <span class="status" id="statusMsg">✨ Đang biên dịch PDF...</span>
-            <button class="btn btn-primary" id="generateBtn" style="margin-left: auto;">
-                <i class="fas fa-file-pdf"></i> Xuất File PDF
-            </button>
+          </div>
+        </section>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Mobile Sticky Bottom Action Bar -->
+  <div class="mobile-action-bar" role="region" aria-label="Thao tác xuất PDF nhanh">
+    <button type="button" id="mobilePreviewBtn" class="btn btn-secondary" disabled>
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>
+        <circle cx="12" cy="12" r="3"/>
+      </svg>
+      <span>Xem trước</span>
+    </button>
+    <button type="button" id="mobileGenerateBtn" class="btn btn-primary" disabled>
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+        <polyline points="7 10 12 15 17 10"/>
+        <line x1="12" x2="12" y1="15" y2="3"/>
+      </svg>
+      <span>Xuất PDF</span>
+      <span id="mobilePageBadge" class="btn-badge" hidden>0</span>
+    </button>
+  </div>
+
+  <!-- Native WYSIWYG Live Preview & Quick Adjust Dialog -->
+  <dialog id="previewDialog" class="studio-dialog preview-dialog" closedby="any" aria-labelledby="previewDialogTitle">
+    <div class="dialog-shell">
+      <div class="dialog-header">
+        <div class="dialog-title-group">
+          <h2 id="previewDialogTitle">Xem trước trang PDF</h2>
+          <span id="previewMetaBadge" class="meta-badge">A4 · Dọc</span>
         </div>
+        <button type="button" id="closePreviewBtn" class="icon-btn" aria-label="Đóng hộp thoại xem trước" title="Đóng (Esc)">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- WYSIWYG Paper Desk Viewport -->
+      <div id="previewStage" class="preview-stage">
+        <div class="paper-frame">
+          <canvas id="previewCanvas" aria-label="Bản xem trước trang PDF chuẩn tỷ lệ giấy"></canvas>
+          <div id="previewSpinner" class="preview-spinner" hidden aria-live="polite">
+            <span class="spinner-ring" aria-hidden="true"></span>
+            <span>Đang dựng trang...</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Image Edit Bar (Brightness / Contrast / Rotate / Flip) -->
+      <div id="previewAdjustBar" class="preview-adjust-bar" hidden>
+        <div class="adjust-group adjust-group-actions">
+          <div id="modalSlotWrap" class="slot-select-wrap" hidden>
+            <label for="modalSlotSelect" class="sr-only">Chọn ảnh trên trang</label>
+            <select id="modalSlotSelect" class="field-control field-control-sm"></select>
+          </div>
+
+          <button type="button" id="modalRotateBtn" class="btn btn-subtle btn-sm" title="Xoay ảnh 90 độ">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/>
+              <path d="M21 3v5h-5"/>
+            </svg>
+            <span>Xoay 90°</span>
+          </button>
+
+          <button type="button" id="modalFlipBtn" class="btn btn-subtle btn-sm" title="Lật ngang ảnh">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M8 3H5a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h3"/>
+              <path d="M16 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3"/>
+              <path d="M12 20v2"/><path d="M12 14v2"/><path d="M12 8v2"/><path d="M12 2v2"/>
+            </svg>
+            <span>Lật ngang</span>
+          </button>
+        </div>
+
+        <div class="adjust-group adjust-group-sliders">
+          <div class="slider-item">
+            <label for="modalBrightnessRange">Độ sáng <span id="modalBrightnessVal" class="mono-val">0</span></label>
+            <input type="range" id="modalBrightnessRange" class="field-range" min="-40" max="40" step="2" value="0">
+          </div>
+          <div class="slider-item">
+            <label for="modalContrastRange">Tương phản <span id="modalContrastVal" class="mono-val">0</span></label>
+            <input type="range" id="modalContrastRange" class="field-range" min="-40" max="40" step="2" value="0">
+          </div>
+          <button type="button" id="modalResetAdjustBtn" class="btn btn-subtle btn-sm" title="Khôi phục thông số ảnh này">Đặt lại</button>
+        </div>
+      </div>
+
+      <!-- Page Navigation Footer -->
+      <div class="dialog-footer preview-nav">
+        <button type="button" id="prevPageBtn" class="btn btn-subtle">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m15 18-6-6 6-6"/>
+          </svg>
+          <span>Trang trước</span>
+        </button>
+
+        <div class="nav-center">
+          <span id="pageNavIndicator" class="page-nav-indicator">Trang 1 / 1</span>
+          <span class="nav-hint hide-xs">Phím ← / → để chuyển trang</span>
+        </div>
+
+        <button type="button" id="nextPageBtn" class="btn btn-subtle">
+          <span>Trang sau</span>
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m9 18 6-6-6-6"/>
+          </svg>
+        </button>
+      </div>
     </div>
+  </dialog>
 
-    <!-- Quick Preview Modal -->
-    <div class="modal-overlay" id="previewModal">
-        <div class="modal-card">
-            <div class="modal-head">
-                <h3><i class="fas fa-eye"></i> Xem trước tài liệu PDF</h3>
-                <button class="modal-close" id="closeModalBtn"><i class="fas fa-xmark"></i></button>
-            </div>
-            <div class="preview-viewer">
-                <img id="modalViewerImg" src="" alt="Trang xem trước">
-            </div>
-            <div class="preview-nav">
-                <button class="btn btn-clear" id="prevPageBtn" style="padding:0.5rem 1rem;"><i class="fas fa-chevron-left"></i> Trang trước</button>
-                <span id="pageNavIndicator" style="font-weight:700; color:var(--primary); font-size:0.9rem;">Trang 1 / 1</span>
-                <button class="btn btn-clear" id="nextPageBtn" style="padding:0.5rem 1rem;">Trang sau <i class="fas fa-chevron-right"></i></button>
-            </div>
-        </div>
+  <!-- Native Confirm Dialog -->
+  <dialog id="confirmDialog" class="studio-dialog confirm-dialog" closedby="any" aria-labelledby="confirmDialogTitle">
+    <div class="dialog-shell">
+      <div class="dialog-header">
+        <h2 id="confirmDialogTitle">Xác nhận thao tác</h2>
+      </div>
+      <p id="confirmDialogMessage" class="confirm-message"></p>
+      <div class="dialog-footer confirm-footer">
+        <button type="button" id="confirmCancelBtn" class="btn btn-subtle">Hủy</button>
+        <button type="button" id="confirmOkBtn" class="btn btn-danger">Xác nhận</button>
+      </div>
     </div>
+  </dialog>
 
-    
-  <!-- Modular Scripts -->
-  <script src="js/image-processor.js"></script>
-  <script src="js/pdf-builder.js"></script>
-  <script src="js/app.js"></script>
+  <!-- Accessible Live Toast Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="false"></div>
+
+  <!-- Modular Deferred Scripts (file:/// & GitHub Pages compatible) -->
+  <script defer src="js/image-processor.js"></script>
+  <script defer src="js/pdf-builder.js"></script>
+  <script defer src="js/preview-modal.js"></script>
+  <script defer src="js/app.js"></script>
 </body>
 </html>
